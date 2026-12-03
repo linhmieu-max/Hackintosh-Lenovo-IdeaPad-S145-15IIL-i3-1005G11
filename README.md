@@ -1,4 +1,4 @@
-# EFI for Lenovo IdeaPad S145 (Intel® Core i7-1065G7)
+# EFI for Lenovo IdeaPad S145 (Intel® Core i7-1065G1)
 
 ![macOS Sequoia](https://olhardigital.com.br/wp-content/uploads/2024/06/macos_sequoia-1024x576.png)
 
@@ -6,13 +6,11 @@
 
 ---
 
-## 🇧🇷 [Leia este README em Português do Brasil](README-BR.md)
-
 ---
 
 ## About This Project
 
-This repository provides a complete EFI folder for running macOS on the Lenovo IdeaPad S145 with Intel® Core i7-1065G7 (10th Gen). Here you will find all the necessary ACPI patches, kexts, and configuration tips to achieve a stable and fully functional Hackintosh experience.
+This repository provides a complete EFI folder for running macOS on the Lenovo IdeaPad S145 with Intel® Core i3-1005G1 (10th Gen). Here you will find all the necessary ACPI patches, kexts, and configuration tips to achieve a stable and fully functional Hackintosh experience.
 
 ---
 
@@ -24,21 +22,18 @@ This repository provides a complete EFI folder for running macOS on the Lenovo I
 | Processor  | Core i7-1065G7 (Intel® 10th Gen) |
 | Graphics   | Intel® Iris Plus (iGPU) |
 | Audio      | Realtek ALC230 |
-| Storage    | 240GB NVMe SSD (Original) |
+| Storage    | 512GB NVMe SSD (Original) |
 | Memory     | 1x4GB 2667MHz DDR4 |
 | BIOS       | Factory Default |
-
+| Wifi card | RTL8822CE 802.11ac PCIe Wireless Network Adapter
 ---
 
 ## Laptop Upgrades
 
 | Component           | Model                                   |
 |---------------------|-----------------------------------------|
-| Main SSD            | 1000GB NVMe (Replaced the original 240GB) |
-| Additional Storage  | 500GB SATA HDD (Time Machine)           |
-| Memory              | 1x16GB 2667MHz DDR4 (Total: 20GB)       |
-| Wi-Fi & Bluetooth   | BCM94360CS2 (Upgraded Wi-Fi card)       |
-| BIOS                | Version DKCN53WW (Updated)              |
+| Main SSD            | S100 256GB SATA                         |
+| Memory              | 1x8GB 2667MHz DDR4 (Total: 20GB)       |
 
 ---
 

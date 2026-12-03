@@ -1,4 +1,4 @@
-# EFI for Lenovo IdeaPad S145 (Intel® Core i7-1065G1)
+# EFI for Lenovo IdeaPad S145-15IIL (Intel® Core™ i3-1005G1)
 
 ![macOS Sequoia](https://olhardigital.com.br/wp-content/uploads/2024/06/macos_sequoia-1024x576.png)
 
@@ -6,185 +6,219 @@
 
 ---
 
----
-
 ## About This Project
 
-This repository provides a complete EFI folder for running macOS on the Lenovo IdeaPad S145 with Intel® Core i3-1005G1 (10th Gen). Here you will find all the necessary ACPI patches, kexts, and configuration tips to achieve a stable and fully functional Hackintosh experience.
+This repository provides a complete OpenCore EFI folder for the **Lenovo IdeaPad S145-15IIL (81W8)** with **Intel® Core™ i3-1005G1** (Ice Lake, 10th Gen). It contains the ACPI patches, kexts, drivers and `config.plist` needed for a stable Hackintosh.
+
+The recommended EFI is in **`EFI_REBUILT/EFI`**. Hardware information below was read from the actual machine with `lscpu`, `dmidecode` and `lspci` on **2026-12-03**.
+
+| Item | Value |
+|---|---|
+| OpenCore | **1.0.6** (`EFI_REBUILT/EFI`) |
+| SMBIOS | **MacBookPro16,2** |
+| macOS | Big Sur 11.x / Sonoma 14.x (tested assets); SMBIOS also supports Sequoia 15.x |
+| Config | `EFI/OC/config.plist` |
+| Boot args | `-v keepsyms=1 debug=0x100 msgbuf=1048576 igfxonln=1 -noDC9 darkwake=0 TSC_sync_margin=0 -vi2c-force-polling -btlfxallowanyaddr` |
+| SecureBootModel | `Disabled` |
+| Picker | OpenCanopy (`External`), timeout 3, `HideAuxiliary` |
 
 ---
 
 ## Laptop Factory Specs
 
-| Component  | Model |
-|------------|-------|
-| Platform   | Lenovo IdeaPad S145 (Intel® 10th Gen) |
-| Processor  | Core i7-1065G7 (Intel® 10th Gen) |
-| Graphics   | Intel® Iris Plus (iGPU) |
-| Audio      | Realtek ALC230 |
-| Storage    | 512GB NVMe SSD (Original) |
-| Memory     | 1x4GB 2667MHz DDR4 |
-| BIOS       | Factory Default |
-| Wifi card | RTL8822CE 802.11ac PCIe Wireless Network Adapter
+| Component | Model |
+|---|---|
+| Platform | Lenovo IdeaPad S145-15IIL (81W8) |
+| Processor | Intel® Core™ i3-1005G1 (2 cores / 4 threads, Ice Lake, 1.20 GHz) |
+| Graphics | Intel® Iris® Plus Graphics G1 (Ice Lake, PCI `8086:8a56`) |
+| Audio | Realtek ALC230 / Ice Lake-LP Smart Sound Technology (`8086:34c8`) |
+| Storage | 256 GB NVMe SSD (SCY SM2269XT, PCI `1f03:2269`) |
+| Memory | 4 GB DDR4-2667 soldered (Samsung `M471A5244CB0-CTD`) |
+| BIOS | LENOVO `DKCN55WW` (2022-05-24) |
+| Wi-Fi | Realtek RTL8822CE 802.11ac PCIe (`10ec:c82f`) |
+
 ---
 
 ## Laptop Upgrades
 
-| Component           | Model                                   |
-|---------------------|-----------------------------------------|
-| Main SSD            | S100 256GB SATA                         |
-| Memory              | 1x8GB 2667MHz DDR4 (Total: 20GB)       |
+| Component | Notes |
+|---|---|
+| Memory | 1× SODIMM slot free; max 20 GB total (4 GB soldered + 16 GB SODIMM) |
+| Storage | M.2 2280 NVMe; the installed drive is 256 GB |
+| Wi-Fi | RTL8822CE is driven by `RTL88WiFi.kext` + `IO80211FamilyLegacy.kext` + `IOSkywalkFamily.kext`; some Continuity features may not work |
 
 ---
 
 ## EFI Overview
 
-| Option                | Information                                 |
-|-----------------------|---------------------------------------------|
-| SMBIOS                | MacBookPro16,2                              |
-| macOS                 | See Releases and their descriptions         |
-| macOS Install Images  | Downloaded from Apple Store via gibMacOS    |
-| OpenCore              | Version 0.7.6 to 1.0.6                      |
+| Option | Information |
+|---|---|
+| SMBIOS | MacBookPro16,2 |
+| OpenCore | 1.0.6 |
+| macOS install images | Downloaded from Apple via `gibMacOS` / `macrecovery` |
+| Config file | `EFI/OC/config.plist` |
+| Recommended EFI | `EFI_REBUILT/EFI` |
+
+> The SMBIOS serial, MLB, UUID and ROM inside `config.plist` are **placeholders from the build machine**. Generate your own with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) before using iServices.
 
 ---
 
 ## BIOS Settings
 
-To ensure proper macOS functionality, it is crucial to configure your BIOS (UEFI firmware) with the following options. Restart your laptop and press `F2` (or the respective BIOS key) repeatedly to enter settings:
+Restart the laptop and press **F2** repeatedly to enter BIOS/UEFI setup.
 
 ### Security
-*   **Secure Boot**: `Disabled`
-*   **Intel SGX**: `Disabled`
-*   **Intel VT-d**: `Enabled` – *If available, essential for virtualization and DMA mapping.*
+* **Secure Boot**: `Disabled`
+* **Intel SGX**: `Disabled`
+* **Intel VT-d**: `Enabled` — the EFI uses `DisableIoMapper` / `DisableIoMapperMapping`
 
 ### Boot
-*   **Fast Boot**: `Disabled`
-*   **CSM Support**: `Disabled` – *Recommended for pure UEFI.*
-*   **Boot Mode**: `UEFI Only`
+* **Fast Boot**: `Disabled`
+* **CSM Support**: `Disabled`
+* **Boot Mode**: `UEFI Only`
 
 ### Configuration / Advanced
-*   **Intel Virtualization Technology (VT-x)**: `Enabled`
-*   **DVMT Pre-Allocated Memory**: `64MB` or `128MB` (if available, choose the highest value for iGPU)
-*   **XHCI Hand-off**: `Enabled` – *If available, required for USB support.*
-*   **SATA Mode**: `AHCI` (Essential, never `RAID` or `Intel RST`)
+* **Intel Virtualization Technology (VT-x)**: `Enabled`
+* **DVMT Pre-Allocated Memory**: `64 MB` or `128 MB` (choose the highest available)
+* **XHCI Hand-off**: `Enabled`
+* **SATA Mode**: `AHCI` (never `RAID` / Intel RST)
 
-*Note: BIOS options may slightly vary depending on firmware version. Make sure to save changes before exiting.*
+*BIOS option names vary by firmware version. Save changes before exiting.*
 
 ---
 
 ## Benchmarks
 
-Here are the Geekbench 6 benchmark results for this Hackintosh:
+Geekbench 6 results for this Hackintosh:
 
-- **CPU**: [https://browser.geekbench.com/v6/cpu/13545229](https://browser.geekbench.com/v6/cpu/13545229)
-- **iGPU Metal**: [https://browser.geekbench.com/v6/compute/4698032](https://browser.geekbench.com/v6/compute/4698032)
-- **iGPU OpenCL**: [https://browser.geekbench.com/v6/compute/4698039](https://browser.geekbench.com/v6/compute/4698039)
-
----
-
-## ACPI Patches (EFI/OC/ACPI)
-
-All ACPI files below are custom SSDTs or patches to enable or fix specific hardware features for macOS compatibility:
-
-| File                      | Description                                   |
-|---------------------------|-----------------------------------------------|
-| DMAR.aml                  | Fixes for DMA Remapping (VT-d)                |
-| SSDT-ALS0.aml             | Ambient Light Sensor support                  |
-| SSDT-Audio.aml            | Audio device enumeration and fixes            |
-| SSDT-EC.aml               | Embedded Controller device for battery and sensors – *Crucial for battery and temperature monitoring on your laptop.* |
-| SSDT-GPI0.aml             | General Purpose I/O support                   |
-| SSDT-HPET.aml             | High Precision Event Timer patch              |
-| SSDT-MEM2.aml             | Memory mapping and related fixes              |
-| SSDT-PLUG.aml             | CPU power management (PluginType)             |
-| SSDT-PMC.aml              | Intel Power Management Controller patch       |
-| SSDT-PNLF.aml             | Enables backlight control (Panel device) – *Essential for native brightness control on the IdeaPad S145.* |
-| SSDT-RHUB-Reset.aml       | USB controller reset fixes                    |
-| SSDT-RTCAWAC.aml          | Real Time Clock patch                         |
-| SSDT-SBUS-MCHC.aml        | SMBus and Memory Controller support           |
-| SSDT-TPD0.aml             | Touchpad device patch                         |
-| SSDT-USBX.aml             | USB power properties                          |
-| SSDT-XOSI.aml             | OSI patch for macOS compatibility             |
-| SSDT-XSPI.aml             | SPI bus support                               |
+- **CPU**: <https://browser.geekbench.com/v6/cpu/13545229>
+- **iGPU Metal**: <https://browser.geekbench.com/v6/compute/4698032>
+- **iGPU OpenCL**: <https://browser.geekbench.com/v6/compute/4698039>
 
 ---
 
-## Kexts Used (EFI/OC/Kexts)
+## ACPI Patches (`EFI/OC/ACPI`)
 
-All kexts below are used to enable or improve hardware compatibility and macOS features:
-
-| Kext                    | Description                                       |
-|-------------------------|---------------------------------------------------|
-| ACPIBatteryManager      | Battery status and management                     |
-| AMFIPass                | Bypass Apple Mobile File Integrity (for some patches) |
-| AirportBrcmFixup        | Enables Broadcom Wi-Fi cards                      |
-| AppleALC                | Enables onboard audio (ALC230)                    |
-| BrightnessKeys          | Brightness hotkey support                         |
-| CPUFriend               | CPU power management tuning                       |
-| CPUFriendDataProvider   | Data provider for CPUFriend                       |
-| CpuTscSync              | Fixes CPU TSC sync issues (multi-core)            |
-| ECEnabler               | Enables EC device for battery/sensors             |
-| HibernationFixup        | Fixes hibernation/sleep issues                    |
-| HoRNDIS                 | USB tethering for Android devices                 |
-| IO80211FamilyLegacy     | Wi-Fi support for legacy chipsets                 |
-| IOSkywalkFamily         | Network stack support                             |
-| Lilu                    | Core patching framework (required by most kexts)  |
-| NVMeFix                 | Fixes NVMe SSD compatibility                      |
-| RTCMemoryFixup          | RTC memory patch                                  |
-| RestrictEvents          | Prevents unwanted macOS events                    |
-| SMCLightSensor          | Light sensor support                              |
-| SMCProcessor            | CPU sensor support                                |
-| SMCSuperIO              | Fan and sensor support                            |
-| USBMap                  | USB port mapping                                  |
-| VirtualSMC              | SMC device emulation (required for boot)          |
-| VoodooI2C               | I2C touchpad support – *Enables full touchpad functionality on your Lenovo IdeaPad S145, including gestures.* |
-| VoodooI2CSynaptics      | Synaptics touchpad support – *Complements VoodooI2C for specific Synaptics touchpad support.* |
-| VoodooPS2Controller     | PS/2 keyboard/touchpad support                    |
-| WhateverGreen           | Graphics patching (iGPU)                          |
-| YogaSMC                 | SMC plugin for Yoga laptops and specific sensors  |
+| File | Description |
+|---|---|
+| `SSDT-ALS0.aml` | Ambient Light Sensor support |
+| `SSDT-EC.aml` | Embedded Controller device for battery/sensors |
+| `SSDT-HPET.aml` | HPET patch |
+| `SSDT-PLUG.aml` | CPU power management (`PluginType`) |
+| `SSDT-PNLF.aml` | Backlight control (Panel device) |
+| `SSDT-RTCAWAC.aml` | RTC / AWAC patch |
+| `SSDT-SBUS-MCHC.aml` | SMBus and Memory Controller support |
+| `SSDT-USBX.aml` | USB power properties |
 
 ---
 
-## Screenshots
+## Kexts Used (`EFI/OC/Kexts`)
 
-Here are some screenshots of my Hackintosh setup:
-
-<div align="left">
-    <img src="Prints/Captura%20de%20Tela%202025-08-28%20a%CC%80s%2018.51.15.png" alt="Screenshot" width="200"/>
-</div>
-
-For more screenshots, check the "[Prints](Prints)" folder.
+| Kext | Version | Description |
+|---|---|---|
+| `ACPIBatteryManager` | 1.90.1 | Battery status and management |
+| `AMFIPass` | 1.4.1 | AMFI bypass for patched systems |
+| `AppleALC` | 1.9.6 | Onboard audio (ALC230, `layout-id 13`) |
+| `BlueToolFixup` | 2.7.2 | Bluetooth fixes for non-Apple cards |
+| `BrightnessKeys` | 1.0.4 | Brightness hotkeys |
+| `CpuTscSync` | 1.1.3 | CPU TSC synchronization |
+| `ECEnabler` | 1.0.6 | EC reads wider than 8 bits |
+| `IO80211FamilyLegacy` | 12.0 | Legacy Wi-Fi stack |
+| `IOSkywalkFamily` | 1.0 | Network stack support |
+| `Lilu` | 1.7.2 | Core patching framework |
+| `NVMeFix` | 1.1.4 | NVMe power management / compatibility |
+| `RestrictEvents` | 1.1.7 | Blocks unwanted macOS events |
+| `RTL88WiFi` | 1.0.0 | Realtek RTL8822CE Wi-Fi |
+| `SMCLightSensor` | 1.3.8 | Ambient light sensor |
+| `SMCProcessor` | 1.3.8 | CPU sensors |
+| `SMCSuperIO` | 1.3.8 | Fan and sensor support |
+| `USBMap` | 1.0 | USB port mapping |
+| `VirtualSMC` | 1.3.8 | SMC emulation (required) |
+| `VoodooI2C` | 2.9.1 | I2C touchpad support |
+| `VoodooI2CHID` | 1.0 | I2C HID devices |
+| `VoodooPS2Controller` | 2.3.8 | PS/2 keyboard / touchpad |
+| `WhateverGreen` | 1.7.1 | iGPU / graphics patches |
 
 ---
 
-### IMPORTANT NOTE:
+## Drivers (`EFI/OC/Drivers`)
 
-> **Follow the instructions carefully!** If you do everything correctly, you’ll be able to run macOS without issues. However, remember the hardware and software adjustments required for a perfectly functional Hackintosh.
+| Driver | Description |
+|---|---|
+| `OpenCanopy.efi` | Graphical OpenCore picker |
+| `OpenHfsPlus.efi` | HFS+ filesystem driver |
+| `OpenLinuxBoot.efi` | Linux boot entry generation |
+| `OpenRuntime.efi` | OpenCore runtime services |
+| `ResetNvramEntry.efi` | NVRAM reset entry |
 
 ---
 
-### Generating Serial & Configuration:
+## Config Highlights
 
-Don’t forget to generate new serials and insert them into the `config.plist` file to customize your Hackintosh. Use [**GenSMBIOS**](https://github.com/corpnewt/GenSMBIOS) for this.
+* **SMBIOS**: `MacBookPro16,2`
+* **boot-args**: verbose + debug logging (`-v keepsyms=1 debug=0x100 msgbuf=1048576`), plus iGPU/I2C/Bluetooth fixes.
+* **Security**: `SecureBootModel = Disabled`, `Vault = Optional`, `DmgLoading = Signed`, `ScanPolicy = 0`.
+* **Picker**: `PickerMode = External` (OpenCanopy), `Timeout = 3`, `HideAuxiliary = True`, `LauncherOption = Full`.
+* **Kernel quirks**: `AppleXcpmCfgLock`, `CustomSMBIOSGuid`, `DisableIoMapper`, `DisableIoMapperMapping`, `DisableLinkeditJettison`, `DisableRtcChecksum`, `PanicNoKextDump`, `PowerTimeoutKernelPanic`.
+* **Booter quirks**: `AvoidRuntimeDefrag`, `DevirtualiseMmio`, `EnableSafeModeSlide`, `ProtectUefiServices`, `ProvideCustomSlide`, `RebuildAppleMemoryMap`, `SyncRuntimePermissions`.
+* **iGPU**: `AAPL,ig-platform-id = 0x8A520000`, `device-id = 0x8A52` via `DeviceProperties`.
+* **Audio**: `layout-id = 13` on `PciRoot(0x0)/Pci(0x1F,0x3)`.
 
-To edit the `config.plist`, use [**ProperTree**](https://github.com/corpnewt/ProperTree).
+---
+
+## Repository Layout
+
+```
+EFI_REBUILT/
+├── EFI/                  # OpenCore EFI (BOOT + OC) — use this one
+│   ├── BOOT/BOOTx64.efi
+│   └── OC/
+│       ├── ACPI/
+│       ├── Drivers/
+│       ├── Kexts/
+│       ├── Resources/
+│       ├── config.plist
+│       └── OpenCore.efi
+├── Linux/                # systemd-boot entries for the host (not needed for macOS)
+└── tools/                # maintainer backup / deploy scripts (not needed for macOS)
+```
+
+`EFI/` at the repository root is the original source tree; `EFI_REBUILT/EFI` is the cleaned, recommended build.
+
+---
+
+## Checksums
+
+| File | SHA-256 |
+|---|---|
+| `EFI_REBUILT/EFI/OC/OpenCore.efi` | `0a51419dda3f4555e4c472adc480a91310622194e1fdef3db536acf1ccb75ffe` |
+| `EFI_REBUILT/EFI/OC/config.plist` | `86d67170a53b9ca551f8173383319153785b4673e7fd2750800e2f9c26a0ca44` |
+
+---
+
+## Important Note
+
+> **Generate your own SMBIOS data.** The serial/MLB/UUID/ROM in `config.plist` belong to the build machine. Replace them with GenSMBIOS output before signing in to iCloud, iMessage or FaceTime.
+
+* `USBMap.kext` is mapped for this exact laptop. If your USB ports differ, remap them.
+* Wi-Fi via `RTL88WiFi` may not support every Continuity feature.
+* Always keep a working OpenCore backup and a Linux/Windows rescue entry before changing `config.plist`.
 
 ---
 
 ## Post-Installation & Optimizations
 
-After the initial macOS installation, consider the following steps to optimize your experience:
-
-*   **Generate SMBIOS Serials:** As mentioned, use [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) to generate new unique serials and ensure proper functionality of iServices (iCloud, iMessage, FaceTime).
-*   **Update OpenCore & Kexts:** Keep OpenCore and all kexts regularly updated for continuous compatibility with new macOS releases and performance improvements.
-*   **Graphics Optimizations:** Check if full graphics acceleration (Metal/OpenCL) is working as shown in benchmarks. Additional tweaks to WhateverGreen or iGPU properties may be required in specific cases.
-*   **USB Mapping:** The `USBMap.kext` should already provide a solid mapping. However, if you find USB ports not working properly, you may want to remap them to match your exact hardware.
-*   **Power Management:** Monitor power consumption and temperature to ensure CPU power management is optimized. Tools like HWMonitor (part of VirtualSMC) can help.
+* **Generate SMBIOS serials** with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) and edit `config.plist` with [ProperTree](https://github.com/corpnewt/ProperTree).
+* **Update OpenCore and kexts** regularly; keep `Lilu` and `VirtualSMC` in sync.
+* **Graphics**: verify Metal/OpenCL acceleration with the benchmarks above; adjust `WhateverGreen` / iGPU properties if needed.
+* **USB mapping**: remap with `USBMap` if a port does not work.
+* **Power management**: monitor CPU temperature and package power with HWMonitor (VirtualSMC).
 
 ---
 
 ## Acknowledgements 🙏
 
-Special thanks to the developers and contributors of the following tools and resources that made this project possible:
+Special thanks to the developers and contributors of:
 
 - [**OpenCore**](https://github.com/acidanthera/OpenCorePkg)
 - [**OCAuxiliaryTools**](https://github.com/ic005k/OCAuxiliaryTools)
@@ -195,33 +229,23 @@ Special thanks to the developers and contributors of the following tools and res
 - [**IORegistryExplorer**](https://github.com/utopia-team/IORegistryExplorer)
 - [**MaciASL**](https://github.com/acidanthera/MaciASL)
 
-Special thanks to @MaLd0n for his professional Hackintosh consulting since 2006.
-
-Your hard work and dedication are greatly appreciated! 🎉
+Special thanks to **@MaLd0n** for his professional Hackintosh consulting since 2006.
 
 ---
 
 ## Contact & Feedback 📬
 
-Stay connected with me on these platforms and follow my Hackintosh journey!
+Stay connected and follow the Hackintosh journey:
 
-<table style="width:100%; margin-top: 20px;">
-    <thead>
-        <tr style="background-color: #f5f5f7;">
-            <th style="padding: 12px; text-align: left; border-bottom: 1px solid #ddd;">Platform</th>
-            <th style="padding: 12px; text-align: left; border-bottom: 1px solid #ddd;">Link</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr><td style="padding: 12px; border-bottom: 1px solid #ddd;">Facebook</td><td style="padding: 12px; border-bottom: 1px solid #ddd;"><a href="https://facebook.com/alebypegasus">alebypegasus</a></td></tr>
-        <tr><td style="padding: 12px; border-bottom: 1px solid #ddd;">Instagram</td><td style="padding: 12px; border-bottom: 1px solid #ddd;"><a href="https://instagram.com/alebypegasus">alebypegasus</a></td></tr>
-        <tr><td style="padding: 12px; border-bottom: 1px solid #ddd;">X</td><td style="padding: 12px; border-bottom: 1px solid #ddd;"><a href="https://x.com/alebypegasus">alebypegasus</a></td></tr>
-        <tr><td style="padding: 12px; border-bottom: 1px solid #ddd;">LinkedIn</td><td style="padding: 12px; border-bottom: 1px solid #ddd;"><a href="https://linkedin.com/in/alebypegasus">alebypegasus</a></td></tr>
-        <tr><td style="padding: 12px; border-bottom: 1px solid #ddd;">TikTok</td><td style="padding: 12px; border-bottom: 1px solid #ddd;"><a href="https://tiktok.com/@alebypegasus">alebypegasus</a></td></tr>
-        <tr><td style="padding: 12px; border-bottom: 1px solid #ddd;">Reddit</td><td style="padding: 12px; border-bottom: 1px solid #ddd;"><a href="https://reddit.com/u/alebypegasus">alebypegasus</a></td></tr>
-        <tr><td style="padding: 12px; border-bottom: 1px solid #ddd;">Telegram</td><td style="padding: 12px; border-bottom: 1px solid #ddd;"><a href="https://telegram.me/alebypegasus">alebypegasus</a></td></tr>
-    </tbody>
-</table>
+| Platform | Link |
+|---|---|
+| Facebook | [alebypegasus](https://facebook.com/alebypegasus) |
+| Instagram | [alebypegasus](https://instagram.com/alebypegasus) |
+| X | [alebypegasus](https://x.com/alebypegasus) |
+| LinkedIn | [alebypegasus](https://linkedin.com/in/alebypegasus) |
+| TikTok | [alebypegasus](https://tiktok.com/@alebypegasus) |
+| Reddit | [alebypegasus](https://reddit.com/u/alebypegasus) |
+| Telegram | [alebypegasus](https://telegram.me/alebypegasus) |
 
 ---
 
